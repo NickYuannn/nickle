@@ -16,10 +16,11 @@ let perfectGames=readRecord('nickle.classicPerfectGames'),rushBest=readRecord('n
 function renderRecords(){$('perfect-games').textContent=perfectGames;$('rush-best').textContent=rushBest}
 const RUSH_DURATION=60;
 function rushTimeLeft(){return Math.max(0,Math.ceil((rushDeadline-performance.now())/1000))}
-function updateRushDisplay(){const left=rushActive?rushTimeLeft():RUSH_DURATION;$('rush-time').textContent=left;$('rush-score').textContent=rushScore;if(rushActive&&left===0)finishRush()}
+function updateRushClock(left){$('rush-clock-hand').setAttribute('transform',`rotate(${(RUSH_DURATION-left)*360/RUSH_DURATION} 30 30)`);$('rush-clock').classList.toggle('urgent',left<=10)}
+function updateRushDisplay(){const left=rushActive?rushTimeLeft():RUSH_DURATION;$('rush-time').textContent=left;$('rush-score').textContent=rushScore;updateRushClock(left);if(rushActive&&left===0)finishRush()}
 function stopRush(){rushActive=false;if(rushTimer!==null){clearInterval(rushTimer);rushTimer=null}}
-function finishRush(){if(!rushActive)return;stopRush();won=true;input.disabled=true;message(`Time's up! You solved ${rushScore} ${rushScore===1?'puzzle':'puzzles'}. Play Rush again to retry.`,true);render()}
-function selectMode(next){stopRush();mode=next;$('classic-mode').classList.toggle('selected',next==='classic');$('rush-mode').classList.toggle('selected',next==='rush');$('rush-panel').hidden=next!=='rush';$('rush-start').hidden=next!=='rush';$('skip').hidden=next!=='rush';$('new').hidden=next==='rush';$('hint').hidden=next==='rush';$('rush-start').textContent='Start 60-second Rush';rushScore=0;updateRushDisplay();newGame();if(next==='rush'){won=true;input.disabled=true;input.value='';message('Press Start Rush to begin.');render()}}
+function finishRush(){if(!rushActive)return;stopRush();$('rush-time').textContent=0;updateRushClock(0);won=true;input.disabled=true;message(`Time's up! You solved ${rushScore} ${rushScore===1?'puzzle':'puzzles'}. Play Rush again to retry.`,true);render()}
+function selectMode(next){stopRush();mode=next;$('classic-mode').classList.toggle('selected',next==='classic');$('rush-mode').classList.toggle('selected',next==='rush');$('rush-panel').hidden=next!=='rush';$('rush-clock').hidden=next!=='rush';$('rush-start').hidden=next!=='rush';$('skip').hidden=next!=='rush';$('new').hidden=next==='rush';$('hint').hidden=next==='rush';$('rush-start').textContent='Start 60-second Rush';rushScore=0;updateRushDisplay();newGame();if(next==='rush'){won=true;input.disabled=true;input.value='';message('Press Start Rush to begin.');render()}}
 function startRush(){stopRush();rushScore=0;rushDeadline=performance.now()+RUSH_DURATION*1000;rushActive=true;$('rush-start').textContent='Restart Rush';newGame();updateRushDisplay();rushTimer=setInterval(updateRushDisplay,100)}
 const $=id=>document.getElementById(id),input=$('guess');
 function syncTiles(){
